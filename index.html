@@ -47,7 +47,9 @@ section{padding:40px 5%}
 <header>
 <div class="logo">FORMULA<span>.446</span></div>
 <nav>
-<a href="#pocetna">POČETNA</a>
+
+<div class="news">
+<article class="card"><a href="#pocetna">POČETNA</a>
 <a href="#vesti">VESTI</a>
 <a href="#vozaci">VOZAČI</a>
 <a href="#timovi">TIMOVI</a>
@@ -63,24 +65,12 @@ section{padding:40px 5%}
 <a class="btn" href="#vesti">ISTRAŽI NAŠ PORTAL</a>
 </div>
 
-<section id="vesti">
-<h2>NAJNOVIJE VESTI</h2>
-<div class="news">
-<article class="card">
-<img src="https://images.unsplash.com/photo-1504707748692-419802cf939d?w=700" alt="Trkački automobil">
-<div><small>FORMULA 1</small><h3>Sve najvažnije iz sveta F1</h3><p>Ovde će se nalaziti najnovije vesti i zanimljivosti iz Formule 1.</p></div>
-</article>
-<article class="card">
-<img src="https://images.unsplash.com/photo-1532906619279-a4b7267faa66?w=700" alt="Trkačka staza">
-<div><small>ANALIZE</small><h3>Strategija i borba na stazi</h3><p>Analize trka, taktike timova i zanimljivi trenuci.</p></div>
-</article>
-<article class="card">
-<img src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=700" alt="Sportska fotografija">
-<div><small>SVET MOTORSPORTA</small><h3>Priče koje čine Formulu 1</h3><p>Legende, rekordi i istorija najbržeg cirkusa na svetu.</p></div>
-</article>
-</div>
+section id="vesti">
+  <h2>NAJNOVIJE VESTI</h2>
+  <div class="news" id="lista-vesti">
+    <p>Učitavanje najnovijih vesti...</p>
+  </div>
 </section>
-
 <section class="dark" id="vozaci">
 <h2>VOZAČI</h2>
 <p style="color:#bbb;line-height:1.8">U ovoj sekciji predstavićemo sve vozače Formule 1, njihove karijere, rezultate i statistiku.</p>
@@ -118,6 +108,34 @@ section{padding:40px 5%}
 <p style="margin-top:12px;font-size:12px">Nezavisni fan portal. Nije zvanično povezan sa Formula 1.</p>
 <p style="margin-top:10px;font-size:12px">© 2026 FORMULA.446</p>
 </footer>
+<script>
+const VESTI_URL = "https://script.google.com/macros/s/AKfycby0rvVhtVJkcRtbeHRo4oSlRXALcSnYDNdA4RalSdGUHe6p4Xl3V-CxRZfnGvBvxiA7tA/exec";
 
+fetch(VESTI_URL)
+  .then(response => response.json())
+  .then(vesti => {
+    const lista = document.getElementById("lista-vesti");
+
+    if (!vesti.length) {
+      lista.innerHTML = "<p>Trenutno nema novih vesti.</p>";
+      return;
+    }
+
+    lista.innerHTML = vesti.map(vest => `
+      <article class="card">
+        <img src="${vest.slika}" alt="${vest.naslov}">
+        <div>
+          <small>${vest.kategorija}</small>
+          <h3>${vest.naslov}</h3>
+          <p>${vest.tekst}</p>
+        </div>
+      </article>
+    `).join("");
+  })
+  .catch(() => {
+    document.getElementById("lista-vesti").innerHTML =
+      "<p>Vesti trenutno nisu dostupne.</p>";
+  });
+</script>
 </body>
 </html>
