@@ -4,6 +4,47 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FORMULA.446 | Svet Formule 1</title>
+  .race-card {
+    background: #191919;
+    border: 1px solid #333;
+    border-left: 4px solid #ed1020;
+    border-radius: 8px;
+    padding: 20px;
+}
+
+.race-card h3 {
+    margin: 12px 0;
+}
+
+.race-card p {
+    color: #aaa;
+    margin-top: 8px;
+}
+
+.race-status {
+    color: #ff3445;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.next-race {
+    background: linear-gradient(120deg,#35070b,#171717);
+    border: 1px solid #ed1020;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+.next-race h3 {
+    font-size: 24px;
+    margin: 12px 0;
+}
+
+.countdown {
+    color: #ff3445;
+    font-size: 20px;
+    font-weight: bold;
+}
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0b0b0b;color:white;font-family:Arial,sans-serif}
@@ -97,9 +138,10 @@ section id="vesti">
 <p style="color:#999;margin-top:15px;font-size:12px">Tabela će biti popunjena proverenim rezultatima sezone.</p>
 </section>
 
-<section id="kalendar">
-<h2>KALENDAR TRKA</h2>
-<p style="color:#bbb">Ovde će biti prikazan kompletan raspored trka i rezultati kvalifikacija.</p>
+<section class="dark" id="kalendar">
+    <h2>F1 KALENDAR 2027</h2>
+    <div id="next-race"></div>
+    <div id="f1-calendar" class="news"></div>
 </section>
 
 <footer>
@@ -136,6 +178,96 @@ fetch(VESTI_URL)
     document.getElementById("lista-vesti").innerHTML =
       "<p>Vesti trenutno nisu dostupne.</p>";
   });
+  const races2027 = [
+["Bahrain","Sakhir","2027-03-12","2027-03-14",true],
+["Saudi Arabia","Jeddah","2027-03-19","2027-03-21",false],
+["Australia","Melbourne","2027-04-02","2027-04-04",true],
+["Japan","Suzuka","2027-04-09","2027-04-11",true],
+["China","Shanghai","2027-04-16","2027-04-18",false],
+["Miami","Miami","2027-04-30","2027-05-02",false],
+["Canada","Montreal","2027-05-21","2027-05-23",true],
+["Monaco","Monte Carlo","2027-06-04","2027-06-06",true],
+["Portugal","Portimao","2027-06-18","2027-06-20",false],
+["Great Britain","Silverstone","2027-07-02","2027-07-04",true],
+["Austria","Spielberg","2027-07-09","2027-07-11",false],
+["Belgium","Spa-Francorchamps","2027-07-23","2027-07-25",false],
+["Hungary","Budapest","2027-07-30","2027-08-01",false],
+["Italy","Monza","2027-09-03","2027-09-05",true],
+["Spain","Madrid","2027-09-10","2027-09-12",false],
+["Azerbaijan","Baku","2027-09-24","2027-09-26",false],
+["Türkiye","Istanbul","2027-10-01","2027-10-03",false],
+["Singapore","Singapore","2027-10-08","2027-10-10",false],
+["United States","Austin","2027-10-22","2027-10-24",false],
+["Mexico","Mexico City","2027-10-29","2027-10-31",false],
+["Brazil","Sao Paulo","2027-11-05","2027-11-07",true],
+["Las Vegas","Las Vegas","2027-11-18","2027-11-20",false],
+["Qatar","Lusail","2027-12-03","2027-12-05",true],
+["Abu Dhabi","Yas Marina","2027-12-10","2027-12-12",true]
+];
+
+function renderCalendar() {
+    const now = new Date();
+
+    const calendar = document.getElementById("f1-calendar");
+    const nextBox = document.getElementById("next-race");
+
+    let nextRace = null;
+
+    calendar.innerHTML = races2027.map((race, index) => {
+        const [name, track, start, end, sprint] = race;
+
+        const startDate = new Date(start + "T00:00:00");
+        const endDate = new Date(end + "T23:59:59");
+
+        let status = "COMING SOON";
+
+        if (now > endDate) {
+            status = "FINISHED";
+        } else if (now >= startDate && now <= endDate) {
+            status = "RACE WEEKEND";
+        } else if (!nextRace) {
+            nextRace = race;
+        }
+
+        return `
+            <div class="race-card">
+                <span class="race-status">${status}</span>
+                <h3>ROUND ${index + 1} - ${name}</h3>
+                <p>🏁 ${track}</p>
+                <p>📅 ${start} – ${end}</p>
+                <p>${sprint ? "⚡ SPRINT WEEKEND" : "GRAND PRIX"}</p>
+            </div>
+        `;
+    }).join("");
+
+    if (nextRace) {
+        const raceDate = new Date(nextRace[2] + "T00:00:00");
+        const diff = raceDate - now;
+
+        const days = Math.max(0, Math.ceil(diff / 86400000));
+
+        nextBox.innerHTML = `
+            <div class="next-race">
+                <span class="race-status">NEXT GRAND PRIX</span>
+                <h3>${nextRace[0]} GRAND PRIX</h3>
+                <p>🏁 ${nextRace[1]}</p>
+                <p>📅 ${nextRace[2]}</p>
+                <div class="countdown">
+                    ${days} DAYS TO GO
+                </div>
+            </div>
+        `;
+    } else {
+        nextBox.innerHTML = `
+            <div class="next-race">
+                <h3>2027 SEASON COMPLETED</h3>
+            </div>
+        `;
+    }
+}
+
+renderCalendar();
+setInterval(renderCalendar, 60000);
 </script>
 </body>
 </html>
